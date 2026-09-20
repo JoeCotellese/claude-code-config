@@ -65,17 +65,37 @@ When a leg fails the criterion is not observable yet. A **readable** failure is 
 missing identifier. Otherwise assert something that survives it (an ordering, a ratio, a
 within-run comparison), commit the working fallback, or route to `/spec`.
 
-### R1 — User stories exist
+### R1 — The behavior is stated
 
-At least one story in role/action/benefit form, each carrying acceptance criteria.
+**Features** need at least one story in role/action/benefit form, each carrying acceptance
+criteria.
 
 - PASS: "As a cook, I want to ask Siri about my recipe box so that I can find a recipe
   without unlocking my phone", followed by criteria.
 - FAIL: a title and a paragraph of technical description with no stated user.
 
-**Repairable.** Derive stories from the issue's description and the app's existing patterns.
-Post them for the record. If the issue does not say who benefits or why, that is not
-repairable: route to `/spec`.
+**Bugs do not need a user story.** A bug already has a user: whoever hit it. Demanding
+role/action/benefit prose on top of a working repro is ceremony, and it sends a reporter back
+to invent a motive for behavior that is simply wrong. A bug satisfies R1 with two things:
+
+- **Reproduction criteria** — an ordered sequence someone else can follow to reach the broken
+  state, or, when the bug is intermittent, the conditions under which it has been seen.
+- **Expected behavior criteria** — what should happen instead, at each point the repro
+  asserts something.
+
+- PASS: a `## Repro` section with numbered steps and acceptance criteria naming the correct
+  behavior.
+- FAIL: "the camera is broken sometimes" with no steps, or steps with no statement of what
+  correct looks like.
+
+Classify by the issue's own type label (`type/bug`, `bug`) or by whether it describes existing
+behavior that is wrong. Mark R1 N/A for a bug that carries both, and name which sections
+supplied them.
+
+**Repairable for features.** Derive stories from the issue's description and the app's
+existing patterns. Post them for the record. If the issue does not say who benefits or why,
+that is not repairable: route to `/spec`. For a bug missing a repro, route to `/spec` as well:
+you cannot invent the steps.
 
 ### R2 — Acceptance criteria are observable
 
