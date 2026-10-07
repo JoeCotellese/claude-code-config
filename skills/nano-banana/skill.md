@@ -14,7 +14,7 @@ Generate images using Google's Nano Banana 2 (Gemini 3.1 Flash Image) model.
 On every invocation, check for `.nano-banana.json` in the current working directory.
 
 - **If found**: Load the config and apply it during prompt enhancement (see "Using the Medium Config" below).
-- **If not found**: Ask the user — "No `.nano-banana.json` found in this project. Want me to set one up, or generate without a style profile?" If they want setup, follow the "Setup Flow" below.
+- **If not found**: Generate without a style profile, and after showing the result, mention once that no `.nano-banana.json` exists and offer to set one up. If they want setup, follow the "Setup Flow" below. Do not stop to ask before generating: the `model: haiku` pin lasts only for the invoking turn, so the whole run must finish in one turn.
 
 ## Setup Flow
 
@@ -64,7 +64,7 @@ The user provides an image description. Your job is to:
 
 1. **Enhance the prompt** using the Nano Banana prompting framework, applying the medium config if available (see below).
 
-2. **Show the user the enhanced prompt** so they can approve or tweak it before generating.
+2. **Generate immediately** without waiting for approval of the enhanced prompt. Include the enhanced prompt in your reply alongside the result, so the user can tweak it and regenerate.
 
 3. **Run the generation script** using the Bash tool:
    ```bash
