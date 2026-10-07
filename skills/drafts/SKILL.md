@@ -1,6 +1,7 @@
 ---
 name: drafts
 effort: low
+model: haiku
 description: >-
   Content exchange with the user via the Drafts app (macOS) using the `drafts` CLI.
   Default destination is Drafts; override to clipboard only when the user explicitly

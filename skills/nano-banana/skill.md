@@ -1,6 +1,7 @@
 ---
 name: nano-banana
 effort: low
+model: haiku
 description: "Generate images using Google's Nano Banana 2 model. Invoke with /nano-banana followed by a prompt description, or when the user asks to generate, create, or make an image."
 ---
 
@@ -79,7 +80,11 @@ The user provides an image description. Your job is to:
 
    When a `.nano-banana.json` exists, the script reads defaults from it automatically. CLI flags override config values.
 
-4. **Show the result** to the user by reading the generated image file with the Read tool.
+4. **Show the result** to the user by reading the generated image file with the Read tool, then reveal it in Finder so the user can open it:
+   ```bash
+   open -R output-filename.png
+   ```
+   Also print the absolute path as a `file://` link in your reply.
 
 5. **Iterate** — when the user wants changes, ask: **"Refine the existing image, or start from scratch?"**
 
