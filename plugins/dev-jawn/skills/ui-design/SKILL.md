@@ -153,8 +153,8 @@ open at the cap go to the user in Step 5.
 
 - **Post the design log** as an issue comment titled `Design log`: each pass, the critics'
   blocking findings, the changes, the open findings at exit.
-- Commit the view, with its fixtures or prototype route, and the final pass's screenshots on
-  the feature branch, then `git push -u origin <branch>` so the Design section can link them.
+- `rm -rf .playwright-mcp` (Playwright's snapshot dump), then commit the view, its fixtures
+  or prototype route, and final screenshots on the feature branch, then `git push -u origin <branch>` so the Design section can link them.
 
 ### Step 5: Hand On
 
