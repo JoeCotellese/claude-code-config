@@ -878,6 +878,15 @@ DJ_VERSION=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")
     && pass "RULES AC6 dev-jawn version bumped past 1.17.0 ($DJ_VERSION)" \
     || bad "RULES AC6 dev-jawn version not bumped ($DJ_VERSION)"
 
+# #139: Playwright MCP writes snapshots to .playwright-mcp/ in the working directory.
+UIDESIGN_STEP4=$(awk '/^### Step 4:/{f=1} /^### Step 5:/{f=0} f' "$SKILLS/ui-design/SKILL.md")
+grep -Eq 'rm -rf[^`]*\.playwright-mcp' <<< "$UIDESIGN_STEP4" \
+    && pass "PWMCP /ui-design Step 4 removes .playwright-mcp/ before committing" \
+    || bad "PWMCP /ui-design Step 4 leaves .playwright-mcp/ behind"
+[ "$(printf '%s\n%s\n' 1.18.0 "$DJ_VERSION" | sort -V | tail -1)" != "1.18.0" ] \
+    && pass "PWMCP dev-jawn version bumped past 1.18.0 ($DJ_VERSION)" \
+    || bad "PWMCP dev-jawn version not bumped ($DJ_VERSION)"
+
 echo
 if [ "$fail" -eq 0 ]; then
     echo "RESULT: PASS — dev-jawn shell invariants hold."
