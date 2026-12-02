@@ -143,11 +143,11 @@ that the working tree matches upstream, do not record it as a clean sweep. A rev
 inspected nothing is not one that found nothing, and a PR body recording it as a pass hides
 the difference. Fix the target and re-run.
 
-It owns generic correctness bugs and reuse/simplification/efficiency cleanups. Do not
-hand-write a bug-hunting lens alongside it — that is the job it already does, better.
+It reports bugs and CLAUDE.md violations only. Do not hand-write a bug-hunting lens
+alongside it — that is the job it already does, better.
 
-Findings come back through `ReportFindings`. **correctness** findings go through
-`references/finding-triage.md`. Everything else is **non-blocking**: log it to the issue, then drop it.
+Findings come back through `ReportFindings`, each tagged `important`, `pre_existing` or `nit`.
+Route them per `references/finding-triage.md`.
 
 #### The lenses
 
@@ -372,7 +372,7 @@ a follow-up issue or a deploy that has not happened. Merging is not deploying.
 | CI checks failing | STOP - wait for fixes |
 | No `DOD VERDICT` for the issue | Run `/dod` before submitting |
 | Blocking Lens A or C finding | STOP - fix, then re-run that lens only |
-| `/code-review` correctness or Lens B finding | Triage per `finding-triage.md` |
+| `/code-review` `important` or Lens B blocking finding | Triage per `finding-triage.md` |
 | `/code-review` reports an empty diff or no diff to review | STOP - the sweep reviewed nothing; fix the target and re-run |
 | Domain is `ambiguous:...` at effort/M or L | STOP - ask which reviewer the diff wants |
 | Domain is `unknown` at effort/M or L | Note Lens B skipped, continue the committee |

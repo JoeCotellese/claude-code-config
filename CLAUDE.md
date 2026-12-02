@@ -61,6 +61,21 @@ in caps) under the Italian you use in conversation too.
 - NEVER remove an existing comment (ABOUTME headers included) unless you can prove it is actively false.
 - NEVER name things as 'improved' or 'new' or 'enhanced', etc. Code naming should be evergreen. What is new someday will be "old" someday.
 
+# Planning and design
+- Use the superpowers plugin for the development workflow: `brainstorming`
+  before designing a feature, `writing-plans` before multi-step work,
+  `test-driven-development` while building, `systematic-debugging` for bugs,
+  `verification-before-completion` before calling something done.
+- Designs, specs, requirements, and plans live in the repo's issue tracker, not
+  in files. Check `git remote get-url origin`: GitHub uses `gh`, GitLab uses
+  `glab`. New work gets a new issue; refining existing work updates that issue's
+  body or adds a comment.
+- This overrides the superpowers default of writing to
+  `docs/superpowers/specs/` and `docs/superpowers/plans/`. Draft in the session
+  scratchpad if needed, then post to the issue and link it.
+- A repo's own CLAUDE.md that names a different home for design work wins. If
+  the repo has no remote, ask where it should go.
+
 
 # Testing
 - Tests MUST cover the functionality being implemented.
