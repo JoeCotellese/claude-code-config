@@ -468,6 +468,20 @@ printf '%s\n' "$STEP3_PARAS" | grep -Eq 'Lens B blocking findings follow `findin
 printf '%s\n' "$TRIAGE_TXT" | grep -Eqi 'Lens B.*findings that Lens B marks blocking' \
     && pass "TRIAGE scope limits Lens B to its blocking findings" \
     || bad "TRIAGE scope does not limit Lens B to its blocking findings"
+# --- Claude Code 2.1.328: /code-review reports only bugs and CLAUDE.md violations, and tags
+# each finding important, pre_existing or nit. Cleanups moved to /simplify, so nothing may
+# still claim /code-review produces them, and triage must route on the severity tag.
+for f in "$SUBMIT" "$WORKFLOW" "$TRIAGE"; do
+    grep -Eqi 'simplification|efficiency' "$f" \
+        && bad "CR2328 $(basename "$f") still says /code-review returns cleanup findings" \
+        || pass "CR2328 $(basename "$f") no longer claims /code-review returns cleanups"
+done
+printf '%s\n' "$TRIAGE_TXT" | grep -q '`pre_existing`' && printf '%s\n' "$TRIAGE_TXT" | grep -q '`nit`' \
+    && pass "CR2328 triage names pre_existing and nit findings as non-blocking" \
+    || bad "CR2328 triage does not route pre_existing and nit findings"
+printf '%s\n' "$TRIAGE_TXT" | grep -Eqi 'CLAUDE\.md violation' \
+    && pass "CR2328 triage handles CLAUDE.md violation findings" \
+    || bad "CR2328 triage drops CLAUDE.md violation findings"
 awk '/^### references\//{on=1; next} /^#/{on=0} on' "$SUBMIT" | grep -q 'finding-triage.md' \
     && pass "TRIAGE /submit Resources lists finding-triage.md" \
     || bad "TRIAGE /submit Resources does not list finding-triage.md"

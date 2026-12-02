@@ -343,9 +343,8 @@ Confirms a `DOD VERDICT` exists for the issue, then reviews the branch before th
 opened. Two parts:
 
 The **generic sweep** is the built-in `/code-review` skill, run at the level the size gate
-names. It owns correctness bugs and reuse/simplification/efficiency cleanups, so dev-jawn
-does not hand-maintain a bug-hunting prompt. Its correctness findings go through
-`submit/references/finding-triage.md`; the rest are logged and dropped.
+names. It reports bugs and CLAUDE.md violations, so dev-jawn does not hand-maintain a
+bug-hunting prompt. Its findings are routed by `submit/references/finding-triage.md`.
 
 The **lenses** run in fresh contexts and cover what `/code-review` structurally cannot:
 

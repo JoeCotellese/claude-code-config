@@ -9,10 +9,14 @@ that was red first.
 
 In scope:
 
-1. `/code-review` findings with `category: correctness`. Every other `/code-review` category
-   (simplification, efficiency, and the rest) is non-blocking: log it to the issue and drop it.
+1. `/code-review` bug findings tagged `important`. A finding tagged `pre_existing` (the bug
+   predates this branch) or `nit` is non-blocking: log it to the issue and drop it.
 2. Lens B (platform safety) findings that Lens B marks blocking. Its non-blocking findings are
    logged to the issue and dropped.
+
+A `/code-review` CLAUDE.md violation tagged `important` skips Steps 1 and 2: a broken repo
+rule has no failure to reproduce. Fix it, commit the fix on its own, and report it. Tagged
+`pre_existing` or `nit`, it is logged and dropped like a bug finding.
 
 Lens A and Lens C are out of scope and keep their own handling. Lens A is covered by the
 acceptance test, and Lens C's findings are about the tests themselves, so a reproduction test
@@ -75,3 +79,4 @@ Record every in-scope finding's outcome for the PR's Testing section:
 1. Confirmed findings fixed, each with its severity and the name of its reproduction test.
 2. False positives dropped, each with one line on the scenario that did not reproduce.
 3. S3 findings logged and dropped.
+4. CLAUDE.md violations fixed, each with the rule it broke.
