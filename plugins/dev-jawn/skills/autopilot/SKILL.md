@@ -1,108 +1,81 @@
 ---
 name: autopilot
-max_words: 1050
+max_words: 725
 effort: high
-description: "Hands-off dev-jawn run from idea or issue to an open PR, with one stop at the end. Invoke with `/autopilot #<issue>` or `/autopilot <description>`, or when the user says 'autopilot #N', 'run this hands-off', 'build it and show me at the end'. Adds the autopilot label, drives every phase in one session, builds each acceptance criterion with a fresh subagent, and stops only to ask for the merge."
+description: "Hands-off build of a specced issue: a developer's questions first, then per slice a fresh build agent, a fresh checker, a PR, and a stop for the user to test and merge. Invoke with `/autopilot #<issue>`, or when the user says 'autopilot #N', 'run this hands-off', 'build it and show me at the end'. Needs an issue with Given/When/Then acceptance criteria; write those with /spec first."
 ---
 
-<!-- ABOUTME: Driver for a hands-off dev-jawn run: spec through an open PR with one stop. -->
-<!-- ABOUTME: Applies the Autopilot rule in WORKFLOW.md and builds each criterion in a fresh subagent. -->
+<!-- ABOUTME: Driver for a hands-off dev-jawn build: dev questions, slices, then build, check and merge per slice. -->
+<!-- ABOUTME: The main session only dispatches fresh agents and talks to the user; the agents do the work. -->
 
 # Autopilot
 
-Read Autopilot in `${CLAUDE_PLUGIN_ROOT}/skills/WORKFLOW.md` first. That rule governs every
-gate below; this skill only drives the phases in order.
+The main session dispatches agents and talks to the user, so a long feature does not fill
+its context. Fetch the issue once (`gh issue view <N> --json number,title,body,comments`)
+and paste the body into every agent prompt.
 
-**Do not end your turn between phases.** Each phase's closeout prints its Layer 1 status line
-and no gate, then you invoke the next phase. Ending a turn to say "next step is X, want me to
-start?" is the stall this skill exists to remove.
+## Step 1: Check the input
 
-## Step 1: Label the issue
+- `#N` with Given/When/Then acceptance criteria: `gh issue edit <N> --add-label autopilot`.
+  If the label is missing, create it from `${CLAUDE_PLUGIN_ROOT}/scripts/setup_labels.sh`.
+- A description, or an issue without testable criteria: stop and say to run `dev-jawn:spec`
+  first. Autopilot builds specs; it does not write them.
 
-- `#N`: `gh issue edit <N> --add-label autopilot`. If the label does not exist, create it with
-  the `autopilot` line from `${CLAUDE_PLUGIN_ROOT}/scripts/setup_labels.sh`, then retry.
-- `<description>`: invoke `dev-jawn:spec` with the description and the Autopilot rule in force.
-  No issue exists yet, so hold each `DECISION:` and post it when the issue is filed. Add the
-  label to every issue it files, in the same step that sets `stage:`.
-- **Split children:** run Steps 2 to 4 for each child in the order `/spec` filed them, one at a
-  time, and give one final report covering all of them.
+## Step 2: Dev questions
 
-## Step 2: Plan and design phases
+Dispatch `dev-jawn:dev-questions` with the issue body. It reads the spec and the code and
+returns questions, concerns and a slice proposal. It cannot write files or run commands.
 
-Read the issue's `stage:` label and invoke its owner, per State machine in `WORKFLOW.md`, until
-the label is `stage:build`: `/spec`, `/ui-design`, `/ready`, `/architecture`. `stage:human`
-means a phase stopped under the rule's stop list: report it and stop.
+- No questions, no concerns, one slice: go to Step 4 without stopping.
+- Otherwise stop. List the questions with the agent's recommended answers, and the concerns.
+  When the user answers, post questions and answers as one issue comment.
 
-## Step 3: Build
+## Step 3: Slices (only when more than one)
 
-Run `dev-jawn:implement` with these replacements:
+From the agent's proposal, draft each slice: a title, its acceptance criteria, and
+"Try after it merges: <what the user can do>". A slice that cannot name one merges into a
+neighbor. Show the list and stop for approval. Then file each slice as an issue in build
+order (`gh issue create`, body links the parent, label `autopilot`).
 
-- **Step 1 (clear context):** skip. Continue in this session.
-- **Steps 4 and 5 (plan mode, approval):** write the same plan without plan mode, post it to
-  the issue as a comment, then post
-  `DECISION: #<N> gate=plan chose=posted plan why=autopilot`.
-- **Step 6 (goal):** skip. This step's loop replaces it.
-- **Step 7 (TDD loop):** dispatch one fresh `Agent` (`subagent_type: general-purpose`) per
-  acceptance criterion, in plan order, one at a time. They share one working tree, so never in
-  parallel. Each prompt carries: the issue number and branch, the criterion's full text and
-  channel tag, the plan's section for it, the acceptance test path, and these rules:
-  - Follow `/implement` Step 7 for this criterion only: failing test first, minimal code,
-    touched tests green, one commit.
-  - Never edit the acceptance test, weaken an assertion, or delete a test.
-  - An existing test outside the plan that your change makes false: do not edit it. Reply with
-    the test, the check it makes, and why the change makes it false.
-  - A file outside the plan's file list: touch it only if the criterion cannot pass without
-    it, and name it and the reason in your reply.
-  - A question you would ask the user: apply the Autopilot rule in `WORKFLOW.md`, post the
-    `DECISION:` comment, continue.
-  - Reply with the test name, the commit SHA, and any `DECISION:` you posted, or the blocker.
-- **Subagent reports outside the plan.** A test the change makes false becomes a new
-  criterion: post `DECISION: #<N> gate=criterion-added chose=rewrite <test> why=<old check> is
-  false after <change>; new check <check>`, then dispatch a cycle for it. A file outside the
-  plan gets `DECISION: #<N> gate=scope chose=keep <file> why=<reason>`, or, if the criterion
-  did not need it, revert it and file a follow-up issue.
-- **Step 8 (DoD):** run `dev-jawn:dod` in this session, not in a subagent, so the
-  `DOD VERDICT` line lands in this transcript. On `route=/implement`, dispatch one fix agent per
-  failing criterion with the criterion list's reason, then run `/dod` again.
-- **Step 9 (review gate):** skip. Go to Step 4.
+## Step 4: Per slice
 
-**Caps.** Stop after 12 `/dod` rounds. If the same criterion fails three rounds in a row, stop:
-the problem is not the implementation. A `route=/retro` or `route=/ready` stops too. Each stop
-sets `stage:human`, posts why, and goes to Step 5 with what exists.
+Slice N+1 starts only after slice N's PR is merged.
 
-## Step 4: Submit
+1. **Build.** Dispatch one fresh `general-purpose` agent with the slice body, the answered
+   questions, and this contract:
+   - Branch `feature/<N>-<slug>` from current `origin/main`.
+   - Read `dev-jawn-rules.md` at the repo root, if present, and follow it.
+   - Test first. Every acceptance criterion has a passing test; suite and lint are clean.
+   - Never weaken an assertion or delete a test. An existing test the change makes false:
+     stop and report the test, its check, and why.
+   - A choice you would have asked about: decide, post
+     `DECISION: #<N> <choice> why=<one line>` on the issue, continue.
+   - Something that should not be built as asked: stop and explain instead.
+   - Push and open a PR against main with `Closes #<N>`. Reply with the PR URL, each
+     criterion's test, any criterion you could not observe (it needs a window, a device or
+     a person) with the closest evidence you captured, and every DECISION.
+2. **Check.** Dispatch `dev-jawn:acceptance-criteria-reviewer` with the issue number, the
+   criteria verbatim and `gh pr diff <PR>`. On `BLOCKING: 0`, go on. Otherwise send the
+   findings back to the builder for one round, then check once more. Still blocking: stop
+   and report the findings.
+3. **Stop.** Report, numbered:
+   1. The PR link and what the user can now do.
+   2. How to test each criterion: the command or screen, and what to expect. `open` the
+      screenshots or captures the builder made.
+   3. Every DECISION, one line each.
+   4. What the next slice builds, if any.
 
-Run `dev-jawn:submit` Steps 1 through 7. Its committee loop fixes blocking findings itself.
-Do not start Step 8's review polling: the PR now waits on the user.
+   End with a typed stop, not AskUserQuestion: "Reply `merge`, or tell me what to change."
+4. **Merge.** On `merge`: `gh pr merge <PR> --squash --delete-branch` unless
+   `dev-jawn-rules.md` says otherwise, then start the next slice. Feedback instead: send it
+   to the builder, check again, and stop again.
 
-## Step 5: Final report
+## What else stops the run
 
-The one stop. Report per Phase closeout in `WORKFLOW.md`, Layer 1 first:
-
-1. Status: what a user can now do, the PR link, and anything that would surprise the user.
-2. The deferred `[manual]` criteria, each with its proxy result and the evidence to look at
-   (capture paths, the command to run it).
-3. Every `DECISION:` the run took, one line each, from
-   `gh issue view <N> --comments`, so the user can overrule any of them. List
-   `gate=criterion-added` and `gate=scope` first: they changed an existing test or a file the
-   plan did not name.
-
-When any deferred criterion's evidence is captures (screenshots, renders, recordings), `open`
-the key ones (one per page or view the change touches) before the stop line, so the user sees
-them while deciding.
-
-End with a typed stop, not AskUserQuestion. List each deferred `[manual]` criterion as
-"AC<n>: reply pass or fail", then: "Reply `merge`, or tell me what to change." A form adds a
-click and its "Stop here" branch ends the run, so merging later needs a second `/submit`.
-
-When the user replies `merge`, run `/submit` Step 10 onward in this session. Merge only after
-every deferred `[manual]` criterion has a pass. A failed one does not merge. Post it as a
-`[manual]` failure on the issue, run the Step 3 loop on that criterion, and report again.
-Feedback instead of `merge` is a change request: fix it under the same rule and report again.
+A builder or checker stop, and anything that would destroy data or touch production.
 
 ## Success Condition
 
-The transcript holds a `DOD VERDICT` with `status=PASS`, `PASS-with-caveats` or
-`PASS-pending-manual`, a PR
-URL, a final report that ends with the typed stop, and no AskUserQuestion. Any question form
-means a gate skipped the Autopilot rule; note it for `/retro`.
+The transcript shows the dev-questions agent, then per slice one build agent, one checker,
+a PR and a stop with per-criterion test steps. No AskUserQuestion. Step 2 changed no file
+or branch.

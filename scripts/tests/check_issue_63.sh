@@ -36,7 +36,7 @@ cap_for() {
         ui-design)   echo 1500 ;;
         architecture) echo 1100 ;;
         dod)         echo 1700 ;;
-        autopilot)   echo 1050 ;;
+        autopilot)   echo 725 ;;
         *)           echo 0 ;;
     esac
 }

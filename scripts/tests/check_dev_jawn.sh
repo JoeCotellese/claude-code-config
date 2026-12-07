@@ -642,9 +642,6 @@ echo "$AUTOSEC" | grep -qi 'weaken' && echo "$AUTOSEC" | grep -qi 'acceptance te
 echo "$AUTOSEC" | grep -qi 'manual' \
     && pass "AUTO gate rule defers manual criteria to the final report" \
     || bad "AUTO gate rule says nothing about manual criteria"
-grep -q 'subagent_type\|Agent' "$AUTO" 2>/dev/null && grep -q '12' "$AUTO" 2>/dev/null \
-    && pass "AUTO driver builds with a fresh Agent per criterion under a 12-round cap" \
-    || bad "AUTO driver has no per-criterion Agent build or no round cap"
 for s in spec ui-design implement dod; do
     grep -q 'Autopilot' "$SKILLS/$s/SKILL.md" \
         && pass "AUTO $s points at the Autopilot rule" \
@@ -656,6 +653,35 @@ grep -q '/autopilot' "$HOOK" \
 awk '/^# Testing/{on=1;next} /^#/{on=0} on' CLAUDE.md | grep -qi 'autopilot' \
     && pass "AUTO CLAUDE.md Testing carries the autopilot exception" \
     || bad "AUTO CLAUDE.md Testing has no autopilot exception"
+
+# --- #156: autopilot is spec -> dev questions -> slices -> build/check/merge per slice ---
+# Plain claude -p matched or beat the stage pipeline on testbed #3, #4 and periplus #1333 at
+# a third or less of the tokens. Autopilot keeps the spec and an independent check, nothing between.
+grep -Eq 'dev-jawn:(ready|architecture|dod|submit|implement)|/ready|/architecture|/dod|/submit|/implement|stage:' "$AUTO" \
+    && bad "A156 autopilot still drives the stage pipeline (/ready, /architecture, /dod, /submit, /implement or stage:)" \
+    || pass "A156 autopilot drives no stage-pipeline phase"
+grep -q 'WORKFLOW.md' "$AUTO" \
+    && bad "A156 autopilot depends on WORKFLOW.md instead of carrying its own contract" \
+    || pass "A156 autopilot is self-contained"
+DQ="$PLUGIN/agents/dev-questions.md"
+grep -q 'dev-jawn:dev-questions' "$AUTO" && [ -f "$DQ" ] \
+    && pass "A156 autopilot dispatches the dev-questions agent" \
+    || bad "A156 autopilot has no dev-questions agent step"
+grep -Eq '^tools: *Read, *Grep, *Glob *$' "$DQ" 2>/dev/null \
+    && pass "A156 dev-questions agent is read-only (Read, Grep, Glob)" \
+    || bad "A156 dev-questions agent can write or run commands"
+grep -q 'dev-jawn:acceptance-criteria-reviewer' "$AUTO" && grep -qi 'one round' "$AUTO" \
+    && pass "A156 a fresh checker reviews each slice, one round back to the builder" \
+    || bad "A156 no checker step with a one-round cap"
+grep -qi 'try after it merges' "$AUTO" \
+    && pass "A156 every slice names what Joe can try after it merges" \
+    || bad "A156 slices do not name what Joe can try after merge"
+grep -qi 'only after .* merged' "$AUTO" \
+    && pass "A156 the next slice starts only after the previous PR merged" \
+    || bad "A156 slices can start before the previous one merged"
+grep -qi 'how to test' "$AUTO" \
+    && pass "A156 each slice stops with how to test each criterion" \
+    || bad "A156 slice stop carries no per-criterion test steps"
 
 DOD="$SKILLS/dod/SKILL.md"
 grep -q 'PASS-pending-manual' "$DOD" && grep -q 'deferred` criteria remain under autopilot → `route=/submit`' "$DOD" \
