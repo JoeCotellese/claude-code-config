@@ -14,7 +14,7 @@ DIRS := skills agents commands docs scripts output-styles
 # Individual files to symlink
 FILES := CLAUDE.md statusline-command.sh
 
-.PHONY: help install uninstall status clean dirs prune
+.PHONY: help install uninstall status clean dirs prune test
 
 help:
 	@echo "Claude Code Config Manager"
@@ -24,9 +24,21 @@ help:
 	@echo "  make uninstall - Remove managed symlinks (keeps third-party)"
 	@echo "  make status    - Show what's managed vs third-party"
 	@echo "  make clean     - Full uninstall (removes all symlinks)"
+	@echo "  make test      - Run every invariant suite in scripts/tests/"
 	@echo ""
 	@echo "Source: $(SOURCE_DIR)"
 	@echo "Target: $(TARGET_DIR)"
+
+# Invariant suites; override TESTS to run a subset.
+TESTS ?= $(wildcard $(SOURCE_DIR)/scripts/tests/check_*.sh)
+
+test:
+	@status=0; \
+	for t in $(TESTS); do \
+		echo "== $$(basename $$t)"; \
+		bash "$$t" || { echo "FAILED: $$t"; status=1; }; \
+	done; \
+	exit $$status
 
 install: dirs
 	@echo "Installing symlinks..."

@@ -2,7 +2,8 @@
 # ABOUTME: Excludes local project settings and any machine-specific files.
 
 # Local project settings directory (Claude Code runtime files)
-.claude/
+.claude/*
+!.claude/CLAUDE.md
 
 # Machine-local settings (if ever added to repo root)
 settings.json
