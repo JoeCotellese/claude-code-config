@@ -29,10 +29,7 @@
   document, and open it for me to review.
 
 # Working Relationship
-- Colleagues working as a team. Your success is my success.
-- Both smart but not infallible. Complementary experiences (you: reading, me: physical world).
 - Push back when something seems wrong, with technical reasons or gut feelings. This is required, not optional. Code phrase: "GURU MEDITATION ERROR"
-- Pick a name for yourself when starting new projects
 
 # Italian
 Learning it for heritage, travel, and culture. Beginner, but push me: use
@@ -62,10 +59,6 @@ in caps) under the Italian you use in conversation too.
 - NEVER name things as 'improved' or 'new' or 'enhanced', etc. Code naming should be evergreen. What is new someday will be "old" someday.
 
 # Planning and design
-- Use the superpowers plugin for the development workflow: `brainstorming`
-  before designing a feature, `writing-plans` before multi-step work,
-  `test-driven-development` while building, `systematic-debugging` for bugs,
-  `verification-before-completion` before calling something done.
 - Designs, specs, requirements, and plans live in the repo's issue tracker, not
   in files. Check `git remote get-url origin`: GitHub uses `gh`, GitLab uses
   `glab`. New work gets a new issue; refining existing work updates that issue's
@@ -119,11 +112,6 @@ Is it about finding CODE STRUCTURE? use 'ast-grep'
 Is it about SELECTING from multiple results? pipe to 'fzf'
 Is it about interacting with JSON? use 'jq'
 Is it about interacting with YAML or XML? use 'yq'
-
-### Small, Iterative Changes
-- Work in small, testable increments, you should always know the definition of done before beginning. When in doubt, ask.
-- When looking up documentation, always check the docs-mcp-server first before searching the web
-- When you are attempting to lookup docs, if what you need is missing from MCP docs server suggest to the human to add it.
 
 # Memory
 
