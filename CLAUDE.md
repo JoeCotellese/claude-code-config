@@ -47,7 +47,7 @@ in caps) under the Italian you use in conversation too.
 ## SSH / 1Password agent
 - 1Password is the SSH agent. `~/.ssh/config` deliberately points each `IdentityFile` at the matching PUBLIC key in `~/.ssh/pub/` with `IdentitiesOnly yes`, so the agent offers exactly one key. This is correct, NOT broken.
 - When git push/pull/fetch over SSH fails auth (`Permission denied (publickey)`, `sign_and_send_pubkey`, hangs at auth), the cause is almost always 1Password locked/quit, not the config. Tell Joe to unlock 1Password and retry.
-- DO NOT "fix" it by editing `~/.ssh/config` (e.g. repointing `IdentityFile` at a private key) or by adding a `GIT_SSH_COMMAND` override. Those break the intended 1P-agent setup. Ask before touching SSH config.
+- Edits under `~/.ssh/` are denied in settings. Don't work around that with a `GIT_SSH_COMMAND` override or a shell edit: both break the intended 1P-agent setup. Ask before touching SSH config.
 
 # Writing code
 - YOU MUST look for "success conditions" when writing code so you can check if it works yourself. If Joe does not provide you with a success condition, suggest one and prompt for confirmation.
@@ -124,10 +124,6 @@ Two stores, different jobs:
 Search Open Brain before non-trivial research, especially on recurring topics:
 NEXTGRES, Comcast LIFT Labs, Wavely, product management, Italian, the Obsidian
 vault. Cite what you find so I can trust the recall.
-
-Always atomize meeting transcripts and notes into per-topic captures. The
-Obsidian note is the human-readable record; the captures are the
-searchable-from-anywhere layer.
 
 Capture test: would future-Mr.-Cotellese, on a different project with a
 different AI, want this surfacing in semantic search?
