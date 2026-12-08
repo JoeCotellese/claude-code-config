@@ -266,7 +266,8 @@ one exception is the `design-checkpoint` flag: `/ui-design` sets `stage:human` f
 
 ### Step 8: Hand off to /ready
 
-Do not ask. Dispatch the owner of the issue's label to a fresh subagent (Dispatch below), one
+Do not ask. Inline, every turn re-sends each earlier phase's tokens; the issue carries all state.
+So dispatch the owner of the issue's label to a fresh subagent (Dispatch below), one
 at a time, never inline, until the label reaches `stage:human` or `stage:build`:
 
 - `stage:design` → `/ui-design #<N>`
