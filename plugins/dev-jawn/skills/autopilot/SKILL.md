@@ -10,8 +10,8 @@ description: "Hands-off build of a specced issue: a developer's questions first,
 
 # Autopilot
 
-The main session dispatches agents and talks to the user, so a long feature does not fill
-its context. Fetch the issue once (`gh issue view <N> --json number,title,body,comments`)
+The main session dispatches agents and talks to the user. Each slice gets a fresh builder,
+so no turn re-sends earlier slices' tokens, and a checker that did not write the code. Fetch the issue once (`gh issue view <N> --json number,title,body,comments`)
 and paste the body into every agent prompt.
 
 ## Step 1: Check the input
