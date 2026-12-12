@@ -110,7 +110,7 @@ After writing the note:
 1. **Search vault** (`3_Permanent Notes/`, `2_Literature Notes/`, `4_Projects/`, `6_Meetings/`) for concepts mentioned in the meeting
 2. **Add `[[wiki-links]]`** inline where matches exist
 3. **Add "Suggested Permanent Notes" section** at the end — topics that might deserve their own evergreen note in `3_Permanent Notes/`. One-line rationale each. Do NOT auto-create.
-4. **Capture to Open Brain**: one `capture_thought` per topic, not one per meeting. Each capture is a standalone statement (who, what was decided or learned, when) with participants passed as structured participants. The note is the human-readable record; the captures are what other projects and other AIs find in semantic search. If Open Brain isn't connected, say so in the completion output and skip.
+4. **Capture to Open Brain**: capture only decisions and facts about people, at most three captures per meeting. Skip everything else; the note holds it. Each capture is a standalone statement (who, what was decided or learned, when) with participants passed as structured participants. Never name files, paths, functions, env vars or ticket ids in a capture: every proper noun becomes an entity. The note is the human-readable record; the captures are what other projects and other AIs find in semantic search. If Open Brain isn't connected, say so in the completion output and skip.
 
 ## Stage 5: Action Items → Routing (Notion / Todoist)
 
@@ -244,7 +244,7 @@ When uncertain, ask the user with `AskUserQuestion` showing a 2-3 sentence trans
 
 ### Stage 6: Link
 
-Same as Google Meet Stage 4 — search vault, add `[[wiki-links]]`, append "Suggested Permanent Notes" section, capture each topic to Open Brain. Solo memos may yield fewer links because they're more fleeting; that's fine.
+Same as Google Meet Stage 4 — search vault, add `[[wiki-links]]`, append "Suggested Permanent Notes" section, capture to Open Brain under the same rule (only decisions and facts about people, at most three captures). Solo memos may yield fewer links because they're more fleeting; that's fine.
 
 ### Stage 7: Action Items → Routing (Notion / Todoist)
 
