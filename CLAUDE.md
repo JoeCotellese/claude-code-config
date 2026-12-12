@@ -125,5 +125,4 @@ Search Open Brain before non-trivial research, especially on recurring topics:
 NEXTGRES, Comcast LIFT Labs, Wavely, product management, Italian, the Obsidian
 vault. Cite what you find so I can trust the recall.
 
-Capture test: would future-Mr.-Cotellese, on a different project with a
-different AI, want this surfacing in semantic search?
+Capture to Open Brain only through `/brief`, or when I say "remember this".
