@@ -1,12 +1,12 @@
 ---
 name: nano-banana
 effort: low
-description: "Generate images using Google's Nano Banana 2 model. Invoke with /nano-banana followed by a prompt description, or when the user asks to generate, create, or make an image."
+description: "Generate images using Google's Nano Banana 3 model. Invoke with /nano-banana followed by a prompt description, or when the user asks to generate, create, or make an image."
 ---
 
 # Nano Banana — Image Generation Skill
 
-Generate images using Google's Nano Banana 2 (Gemini 3.1 Flash Image) model.
+Generate images using Google's Nano Banana 3 (`gemini-nano-banana-3`) model through the Gemini API.
 
 ## Project Config Detection
 
@@ -27,7 +27,7 @@ When the user wants to create a `.nano-banana.json` for their project, interview
    - *Product marketing*: "Polished, high-contrast studio shots. Dramatic lighting, clean backgrounds, premium feel."
    - *Social media*: "Bold, eye-catching, vibrant saturation. Strong composition with room for text overlay."
 3. **Default aspect ratio?** Suggest based on their medium (blog hero → 16:9, social → 1:1, Pinterest → 9:16, etc.)
-4. **Default resolution?** (0.5K, 1K, 2K, 4K — suggest 2K as a good default)
+4. **Default resolution?** (1K, 2K, 4K, 8K — suggest 2K as a good default)
 5. **Any recurring visual elements?** Things that should appear consistently (brand colors, specific props, surface textures, typography style).
 6. **Camera and lens preferences?** (e.g., "shot on Fujifilm" for warm tones, "macro lens" for detail, "GoPro" for action)
 
@@ -72,7 +72,9 @@ The user provides an image description. Your job is to:
 
    Optional flags (override config defaults):
    - `-i` / `--input`: input image for editing/refinement (enables image-to-image mode)
-   - `-r` / `--resolution`: `0.5K`, `1K`, `2K` (default), `4K`
+   - `-r` / `--resolution`: `1K`, `2K` (default), `4K`, `8K`
+   - `-s` / `--size`: optional custom `WIDTHxHEIGHT` (512 to 2048 px per side, ratio 1:8 to 8:1). Replaces `-r` and `-a`; use it when the output must be an exact size.
+   - `-m` / `--model`: Gemini model ID (default: `gemini-nano-banana-3`, or `defaults.model` in the config)
    - `-a` / `--aspect-ratio`: `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`, etc.
    - `-o` / `--output`: output file path (default: `generated-image.png`)
    - `-c` / `--config`: path to config file (default: `./.nano-banana.json`)
