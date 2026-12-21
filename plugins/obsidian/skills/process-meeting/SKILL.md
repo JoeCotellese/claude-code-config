@@ -3,8 +3,8 @@ name: process-meeting
 effort: medium
 description: >
   Process Google Meet transcripts from Google Drive OR Apple Voice Memos into structured
-  Obsidian vault notes with topic extraction, vault linking, Todoist action items, and
-  calendar deadlines. Invoke with `/process-meeting`, `/process-meeting latest`,
+  Obsidian vault notes with topic extraction, vault linking, Apple Reminders action
+  items, and calendar deadlines. Invoke with `/process-meeting`, `/process-meeting latest`,
   `/process-meeting YYYY-MM-DD`, or `/process-meeting voice [latest|today|YYYY-MM-DD]`
   for Apple Voice Memo recordings transcribed locally via mlx-whisper. Also trigger when
   user says "process meetings", "pull in transcripts", "process today's meeting", "process
@@ -17,7 +17,7 @@ description: >
 Transform Google Meet recordings (Gemini notes with embedded transcripts) OR Apple Voice
 Memo recordings (transcribed locally via mlx-whisper) into structured Obsidian vault notes.
 Extracts topics with what/why/context narratives, links to existing vault knowledge, creates
-Todoist action items, and adds calendar deadlines.
+Apple Reminders action items, and adds calendar deadlines.
 
 ## Source modes
 
@@ -112,39 +112,27 @@ After writing the note:
 3. **Add "Suggested Permanent Notes" section** at the end — topics that might deserve their own evergreen note in `3_Permanent Notes/`. One-line rationale each. Do NOT auto-create.
 4. **Capture to Open Brain**: capture only decisions and facts about people, at most three captures per meeting. Skip everything else; the note holds it. Each capture is a standalone statement (who, what was decided or learned, when) with participants passed as structured participants. Never name files, paths, functions, env vars or ticket ids in a capture: every proper noun becomes an entity. The note is the human-readable record; the captures are what other projects and other AIs find in semantic search. If Open Brain isn't connected, say so in the completion output and skip.
 
-## Stage 5: Action Items → Routing (Notion / Todoist)
+## Stage 5: Action Items → Apple Reminders
 
 **Only consider tasks owned by the vault owner (Joe Cotellese).** Other participants' action items should appear in the meeting note but NOT be pushed anywhere.
 
-**Routing rule — classify each task before creating it:**
-- **NEXTGRES-related** → NEXTGRES Notion Kanban Board (see below). A task is NEXTGRES-related if it concerns the NEXTGRES product/company (customers, investors, the Postgres proxy, its roadmap, etc.), or the source note carries the `nextgres` domain tag and the task isn't clearly personal.
-- **Everything else** → Todoist inbox.
-
-When a task is ambiguous, default to Todoist.
-
 1. **Present proposed tasks** using `AskUserQuestion` with `multiSelect: true`. Each option:
    - **label**: The task title (concise, actionable)
-   - **description**: Standalone context + the routing destination in brackets, e.g. `[→ Notion]` or `[→ Todoist]`, so the user can veto a misroute.
+   - **description**: Standalone context
 
 2. **Create only selected tasks.** If the user selects none, skip creation entirely.
 
 3. **If no Joe action items were extracted**, skip this stage entirely — do not prompt.
 
-Common fields for every task:
-- **title/content**: Clear, actionable task title
-- **description/body**: Standalone context + Obsidian link: `obsidian://open?vault=obsidian-vault&file=6_Meetings%2F<filename>.md`
-- **due date**: From transcript context if a date/timeframe is mentioned, otherwise omit
+Create each selected task via the Pontemac MCP `reminders_create`:
+- `title`: Clear, actionable task title
+- `notes`: Standalone context + Obsidian link: `obsidian://open?vault=obsidian-vault&file=6_Meetings%2F<filename>.md`
+- `due`: ISO 8601 date-time from transcript context if a date/timeframe is mentioned, otherwise omit
+- Omit `list` so it lands in the default list.
 
-**NEXTGRES tasks → Notion.** Read `notionRouting` from `config.json` (this skill's directory; see `config.example.json` for the schema). If that block is missing, warn and fall back to Todoist for these tasks — do not hardcode IDs here. Create via `notion-create-pages` with `parent: {type: "data_source_id", data_source_id: "<notionRouting.dataSourceId>"}` and properties:
-- `Task name`: the title
-- `Assignee`: `["<notionRouting.assigneeUserId>"]` ("tagged with me")
-- `Status`: `<notionRouting.defaultStatus>`
-- `date:Due date:start`: ISO date if one was mentioned, otherwise omit
-- `content`: the standalone context + Obsidian link (page body)
+**If a Pontemac call fails on a Mac that has `/Applications/Pontemac.app`**, check whether the app is running (`pgrep -x Pontemac`). If it isn't, launch it in the background with `open -g -a Pontemac`, wait a few seconds, and retry the call once. On any other machine (a remote or cloud session), skip the launch: Pontemac only runs locally.
 
-**Other tasks → Todoist** via Todoist MCP `add-tasks`, destination **inbox** (no projectId), with `dueString` when a timeframe was mentioned.
-
-**If a destination's MCP is not connected, do not substitute another task tool** (no Reclaim, Toggl, or similar). Leave the tasks in the note's Action Items section and tell the user which tasks still need to be created and where.
+**If Pontemac still fails, do not substitute another task tool** (no Reclaim, Toggl, or similar). Leave the tasks in the note's Action Items section and tell the user which tasks still need to be created.
 
 ## Stage 6: Calendar (iMCP)
 
@@ -163,7 +151,7 @@ Only for **hard deadlines** — conferences, launches, contractual dates.
 **Notes created:**
 - [Title](obsidian://open?vault=...) — <topic count> topics
 
-**Tasks created:** <count> Todoist, <count> Notion
+**Tasks created:** <count> Reminders
 **Calendar events:** <count> (or "iMCP offline — <count> deadlines need manual entry")
 
 **Suggested Permanent Notes:**
@@ -246,9 +234,9 @@ When uncertain, ask the user with `AskUserQuestion` showing a 2-3 sentence trans
 
 Same as Google Meet Stage 4 — search vault, add `[[wiki-links]]`, append "Suggested Permanent Notes" section, capture to Open Brain under the same rule (only decisions and facts about people, at most three captures). Solo memos may yield fewer links because they're more fleeting; that's fine.
 
-### Stage 7: Action Items → Routing (Notion / Todoist)
+### Stage 7: Action Items → Apple Reminders
 
-Same Joe-only rule and NEXTGRES-vs-Todoist routing as Google Meet Stage 5. Solo memos often surface latent todos ("I should call X") — capture those, routing NEXTGRES items to the Notion Kanban board and everything else to the Todoist inbox, each with the Obsidian deep link in the description.
+Same Joe-only rule and Apple Reminders creation as Google Meet Stage 5. Solo memos often surface latent todos ("I should call X") — capture those as reminders, each with the Obsidian deep link in the notes.
 
 ### Stage 8: Calendar (iMCP)
 
@@ -264,6 +252,6 @@ Same as Google Meet Stage 6. Voice memos rarely contain hard deadlines, but if o
 **Notes created:**
 - [Title](obsidian://open?vault=...) — <path>
 
-**Tasks created:** <count> Todoist, <count> Notion
+**Tasks created:** <count> Reminders
 **Calendar events:** <count>
 ```
