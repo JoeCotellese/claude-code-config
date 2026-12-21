@@ -99,7 +99,7 @@ skill name and by `~/.claude/docs/` path, so keep `make install` for the rest of
 The Obsidian-vault skills are packaged as a Claude Code plugin under `plugins/obsidian/` so the
 whole set can be toggled as one unit. It bundles `book-to-zettelkasten`, `video-to-zettelkasten`,
 `video-transcript`, `log`, `process-meeting`, and `scotch-tasting`. `managing-productivity` stays
-in the base config: it is a Todoist/GTD skill that only integrates the vault.
+in the base config: it is a GTD skill on Apple Reminders that only integrates the vault.
 
 Like dev-jawn, these skills now come from the plugin rather than `~/.claude/skills/`, so they are
 **not** symlinked by `make install`. Install and toggle them with the plugin commands:
@@ -176,7 +176,7 @@ together, the Definition of Ready, and the Definition of Done.
 |-------|-------------|
 | **kaizen** | Continuous improvement practices |
 | **learnings** | Curate durable project learnings into a shared, opt-in `LEARNINGS.md` |
-| **managing-productivity** | Hybrid GTD + Energy/Time filtering system in Todoist with calendar integration |
+| **managing-productivity** | GTD conventions on Apple Reminders with Obsidian project backlogs |
 | **product-manager** | Unified PM skill for prioritization (RICE, Kano, MoSCoW) and specifications (PRDs, user stories) across platforms |
 
 ## Commands
