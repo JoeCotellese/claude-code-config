@@ -136,13 +136,13 @@ After user confirms the renamed files look correct:
 3. **Move the files**:
    ```bash
    # Business example:
-   mv "20251001 - receipt - parking in philadelphia.pdf" "~/OneDrive/Family Room/Taxes/2025 - Taxes/"
+   mv "20251001 - receipt - parking in philadelphia.pdf" "$HOME/OneDrive/Family Room/Taxes/2025 - Taxes/"
 
    # Personal example (recent):
-   mv "2025-01-03_Medical_EOB_Dermatology_Joe.pdf" "~/OneDrive/Family Room/Active/"
+   mv "2025-01-03_Medical_EOB_Dermatology_Joe.pdf" "$HOME/OneDrive/Family Room/Active/"
 
    # Personal example (older):
-   mv "2020-05-15_Home_Invoice_Roof-Repair.pdf" "~/OneDrive/Family Room/Archive/2020/"
+   mv "2020-05-15_Home_Invoice_Roof-Repair.pdf" "$HOME/OneDrive/Family Room/Archive/2020/"
    ```
 
 ### Step 6: Final Summary Report
