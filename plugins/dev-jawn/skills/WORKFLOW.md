@@ -351,7 +351,7 @@ The **lenses** run in fresh contexts and cover what `/code-review` structurally 
 - Lens A, acceptance-criteria conformance — `/code-review` reads the diff, not the issue, so
   nothing else checks the code against what the ticket asked for. Always on.
 - Lens B, platform safety, via the domain reviewer: Swift concurrency and main-actor safety on
-  Apple platforms, the `python-code-reviewer` or `cpp-qt-reviewer` skill elsewhere.
+  Apple platforms, the `cpp-qt-reviewer` skill on C++/Qt. Other domains skip this lens.
   `effort/M` and up.
 - Lens C, test adequacy: would each test still fail if the fix were reverted. `effort/L` only.
 

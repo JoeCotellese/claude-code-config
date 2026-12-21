@@ -215,8 +215,8 @@ else
     bad "DOMAIN error table missing ambiguous stop row"
 fi
 
-# AC3 — the three real reviewer routes survive the change.
-for pair in "swift:swift-swiftui-reviewer" "python:python-code-reviewer" "cpp-qt:cpp-qt-reviewer"; do
+# AC3 — the real reviewer routes survive the change.
+for pair in "swift:swift-swiftui-reviewer" "cpp-qt:cpp-qt-reviewer"; do
     dom="${pair%%:*}"; rev="${pair##*:}"
     if grep -Eq "\`$dom\`.*$rev" "$SUBMIT"; then
         pass "DOMAIN route intact: $dom -> $rev"
@@ -224,6 +224,14 @@ for pair in "swift:swift-swiftui-reviewer" "python:python-code-reviewer" "cpp-qt
         bad "DOMAIN route broken: $dom does not map to $rev"
     fi
 done
+
+# Python has no dedicated reviewer (#167): it continues like unknown.
+if grep -Eq '^- `python` → no dedicated reviewer.*continue' "$SUBMIT" \
+   && ! grep -rq 'python-code-reviewer' "$SKILLS"; then
+    pass "DOMAIN python continues without a dedicated reviewer"
+else
+    bad "DOMAIN python does not continue, or still names python-code-reviewer"
+fi
 
 # AC4 — the detector reports a collision instead of resolving by precedence.
 if [ -f "$DETECT" ]; then

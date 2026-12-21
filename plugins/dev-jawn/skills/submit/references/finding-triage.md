@@ -35,7 +35,7 @@ and the code it names, then assign one severity:
 S3 findings are not fixed. Log each to the issue with one line on why it is unreachable, then
 drop it. When the call between S2 and S3 is close, pick S2: the reproduction test settles it.
 
-Lens B reviewers (`swift-swiftui-reviewer`, `python-code-reviewer`, `cpp-qt-reviewer`) do not
+Lens B reviewers (`swift-swiftui-reviewer`, `cpp-qt-reviewer`) do not
 return `ReportFindings`, so their findings have no `failure_scenario` field. State one from the
 finding's description first, in the same shape: concrete inputs or state, then the wrong output
 or crash. A Lens B finding you cannot state a failure scenario for is S3.
