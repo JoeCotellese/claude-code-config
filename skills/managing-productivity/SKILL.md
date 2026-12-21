@@ -10,23 +10,18 @@ GTD on two layers:
 - **Apple Reminders** (Pontemac MCP) is the execution layer: the inbox and the few tasks in flight.
 - **Obsidian** `/Users/joec/obsidian-vault/4_Projects/` is the planning layer: each project note holds its full next-action backlog.
 
-Pontemac's tool schemas give the parameters. Call `reminders_lists` and `reminders_tags` before creating lists or tags, and reuse what exists.
-
-## On invocation
-
-Check the time (`date "+%A, %B %d, %Y at %I:%M %p"`). Use it to suggest work that fits the energy of the hour: mornings for high-energy work, after lunch and late afternoon for low-energy admin.
+Pontemac's tool schemas give the parameters.
 
 ## Reminders structure
 
 - **"Todo"** is the capture inbox. Joe adds items here through Siri during the day.
-- Optional context tags (`computer`, `phone`, `errands`, `home`) and energy tags (`energy-high`, `energy-medium`, `energy-low`).
 
 ## Process the inbox
 
 Fetch incomplete items from "Todo" and report the count. Present items in batches of 3 to 5 and accept shorthand:
 - `x` / `remove`: delete it
 - `done`: complete it
-- `keep`: clarify if needed, infer context and energy tags without asking
+- `keep`: clarify if needed and leave it in "Todo"
 - `note`: turn it into a permanent note (see below), then complete the reminder
 
 Stop to ask only when an item is too vague to keep; offer a rewrite.
@@ -43,7 +38,7 @@ Insights, content ideas, questions to explore, and quotes become **permanent not
 
 ## What should I work on?
 
-Read the open "Todo" reminders, ask Joe's current context if it isn't obvious, match energy to the time of day, and suggest the top 3. When nothing matches, say why and suggest relaxing a filter.
+Read the open "Todo" reminders and suggest the top 3, given what Joe says he is doing right now.
 
 ## Projects and completion
 
