@@ -88,6 +88,7 @@ in caps) under the Italian you use in conversation too.
 
 # Specific Technologies
 See ~/.claude/docs/ for language-specific standards (Python and uv, Django, Swift, source-control)
+Read ~/.claude/docs/ios-release.md before you version, build, upload, submit or tag an iOS release.
 See ~/.claude/skills/ for specialized skills (python-architect, swift-architect, etc.)
 
 ## Development Workflow
