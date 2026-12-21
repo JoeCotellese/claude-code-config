@@ -39,30 +39,14 @@ git diff --name-only HEAD~1 HEAD --diff-filter=ACMR "*.py"
 
 ### 2. Run Automated Checks
 
-Use the bundled script to run ruff lint and format checks:
+Run ruff on the changed files, from the root of the project under review so its own ruff settings apply:
 
 ```bash
-python scripts/run_checks.py <files or directories>
+ruff check <paths>
+ruff format --check <paths>
 ```
 
-Examples:
-```bash
-# Check all Python files in current directory
-python scripts/run_checks.py .
-
-# Check specific files
-python scripts/run_checks.py src/main.py src/utils.py
-
-# Check entire src directory
-python scripts/run_checks.py src/
-```
-
-The script will:
-- Run `ruff check` to lint for code quality issues
-- Run `ruff format --check` to verify formatting
-- Report all issues in a structured format
-
-**If the script reports issues**, inform the user about:
+**If ruff reports issues**, inform the user about:
 - Number of issues found
 - Which files have problems
 - Specific error codes and messages from ruff lint
@@ -233,7 +217,7 @@ User triggers code review
     ↓
 Identify changed Python files (git diff)
     ↓
-Run automated checks (scripts/run_checks.py)
+Run automated checks (ruff check, ruff format --check)
     ↓
 Ruff issues found?
     ↓ YES → Report automated issues
@@ -293,7 +277,7 @@ Provide summary assessment:
 User: "let's commit this code"
 Assistant:
 1. Check git status to see which Python files changed
-2. Run scripts/run_checks.py on changed files
+2. Run ruff check and ruff format --check on changed files
 3. Read the changed Python files
 4. Review against references (anti-patterns, security, performance, quality)
 5. Generate structured report with findings
@@ -306,7 +290,7 @@ Assistant:
 User: "let's code review this branch"
 Assistant:
 1. Get list of changed Python files: git diff main...HEAD
-2. Run scripts/run_checks.py on changed files
+2. Run ruff check and ruff format --check on changed files
 3. Read each changed file
 4. Review systematically through all references
 5. Generate comprehensive report organized by severity
@@ -349,13 +333,10 @@ Assistant:
 ### Automated Tools
 
 ```bash
-# Run ruff lint + format checks
-python scripts/run_checks.py <path>
-
-# Just lint
+# Lint
 ruff check <path>
 
-# Just format check
+# Format check
 ruff format --check <path>
 
 # Auto-format
@@ -410,9 +391,6 @@ Use this mental checklist during review:
 - [ ] CORS configured (Web)
 
 ## Resources
-
-### scripts/
-- `run_checks.py` - Runs ruff lint and format checks, reports issues in structured format
 
 ### references/
 - `python-anti-patterns.md` - Common anti-patterns with examples and fixes
