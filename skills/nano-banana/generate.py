@@ -2,7 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["google-genai", "Pillow"]
 # ///
-"""Generate an image using Google's Nano Banana 2 (Gemini 3.1 Flash Image)."""
+# ABOUTME: Generates or edits an image with Google's Nano Banana 3 model through the Gemini API.
+# ABOUTME: Reads defaults from .nano-banana.json; CLI flags override them.
+"""Generate an image using Google's Nano Banana 3 (gemini-nano-banana-3)."""
 
 import argparse
 import io
@@ -14,11 +16,29 @@ from google import genai
 from google.genai import types
 from PIL import Image
 
-VALID_RESOLUTIONS = ["0.5K", "1K", "2K", "4K"]
+DEFAULT_MODEL = "gemini-nano-banana-3"
+VALID_RESOLUTIONS = ["1K", "2K", "4K", "8K"]
+CUSTOM_SIZE_MIN = 512
+CUSTOM_SIZE_MAX = 2048
 VALID_ASPECT_RATIOS = [
     "1:1", "1:4", "1:8", "2:3", "3:2", "3:4",
     "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9",
 ]
+
+
+def parse_custom_size(value: str) -> str:
+    """Validate a WIDTHxHEIGHT custom size against Nano Banana 3's documented limits."""
+    try:
+        width, height = (int(part) for part in value.lower().split("x"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"Size must be WIDTHxHEIGHT, got: {value}")
+    for side in (width, height):
+        if not CUSTOM_SIZE_MIN <= side <= CUSTOM_SIZE_MAX:
+            raise argparse.ArgumentTypeError(
+                f"Each side must be {CUSTOM_SIZE_MIN}-{CUSTOM_SIZE_MAX}px, got: {value}")
+    if max(width, height) > 8 * min(width, height):
+        raise argparse.ArgumentTypeError(f"Aspect ratio must be between 1:8 and 8:1, got: {value}")
+    return f"{width}x{height}"
 
 
 def load_project_config(config_path: Path | None) -> dict:
@@ -36,7 +56,7 @@ def load_project_config(config_path: Path | None) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate an image with Nano Banana 2")
+    parser = argparse.ArgumentParser(description="Generate an image with Nano Banana 3")
     parser.add_argument("prompt", help="Image generation prompt")
     parser.add_argument("-o", "--output", default="generated-image.png",
                         help="Output file path (default: generated-image.png)")
@@ -44,6 +64,11 @@ def main():
                         help="Output resolution (default: from config or 2K)")
     parser.add_argument("-a", "--aspect-ratio",
                         help="Aspect ratio (default: from config or 16:9)")
+    parser.add_argument("-s", "--size", type=parse_custom_size,
+                        help="Optional custom WIDTHxHEIGHT, 512-2048px per side "
+                             "(replaces --resolution and --aspect-ratio)")
+    parser.add_argument("-m", "--model",
+                        help=f"Gemini model ID (default: from config or {DEFAULT_MODEL})")
     parser.add_argument("-i", "--input", type=Path,
                         help="Input image for editing/refinement")
     parser.add_argument("-c", "--config", type=Path,
@@ -60,6 +85,11 @@ def main():
 
     resolution = args.resolution or defaults.get("resolution", "2K")
     aspect_ratio = args.aspect_ratio or defaults.get("aspect_ratio", "16:9")
+    model = args.model or defaults.get("model", DEFAULT_MODEL)
+
+    if args.size and (args.resolution or args.aspect_ratio):
+        print("--size replaces --resolution and --aspect-ratio; pass one or the other.", file=sys.stderr)
+        sys.exit(1)
 
     if resolution not in VALID_RESOLUTIONS:
         print(f"Invalid resolution: {resolution}. Must be one of {VALID_RESOLUTIONS}", file=sys.stderr)
@@ -82,13 +112,15 @@ def main():
         contents = args.prompt
 
     response = client.models.generate_content(
-        model="gemini-3.1-flash-image-preview",
+        model=model,
         contents=contents,
         config=types.GenerateContentConfig(
             response_modalities=["IMAGE", "TEXT"],
-            image_config=types.ImageConfig(
-                aspect_ratio=aspect_ratio,
-                image_size=resolution,
+            # A custom size is mutually exclusive with aspect_ratio, so omit it then.
+            image_config=(
+                types.ImageConfig(image_size=args.size)
+                if args.size
+                else types.ImageConfig(aspect_ratio=aspect_ratio, image_size=resolution)
             ),
         ),
     )
@@ -116,6 +148,13 @@ def main():
                 final_kb = output_path.stat().st_size / 1024
                 print(f"Image saved to: {output_path.resolve()}")
                 print(f"  {img.width}x{img.height}, {final_kb:.0f}KB (from {orig_kb:.0f}KB PNG)")
+            elif suffix == ".png" and part.inline_data.mime_type != "image/png":
+                # The Gemini Developer API returns JPEG and refuses output_mime_type,
+                # so re-encode to keep the file's contents matching its extension.
+                img = Image.open(io.BytesIO(part.inline_data.data))
+                img.save(output_path, format="PNG")
+                print(f"Image saved to: {output_path.resolve()}")
+                print(f"  {img.width}x{img.height}, re-encoded from {part.inline_data.mime_type}")
             else:
                 output_path.write_bytes(part.inline_data.data)
                 print(f"Image saved to: {output_path.resolve()}")
