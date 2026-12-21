@@ -100,7 +100,7 @@ See [references/note-template.md](references/note-template.md) for the complete 
 
 Key rules:
 - Brief description: derive from 2-3 most significant topics, under 60 characters
-- Domain tags: infer from content. Common: `nextgres`, `business`, `engineering`, `productmanagement`, `ai`, `database`
+- Domain tags: infer from content. Common: `business`, `engineering`, `productmanagement`, `ai`, `database`
 - Participants as `[[wiki-links]]` in frontmatter
 
 ## Stage 4: Link

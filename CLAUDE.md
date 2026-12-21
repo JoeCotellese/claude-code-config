@@ -122,7 +122,7 @@ Two stores, different jobs:
   cross-project knowledge. Manually captured.
 
 Search Open Brain before non-trivial research, especially on recurring topics:
-NEXTGRES, Comcast LIFT Labs, Wavely, product management, Italian, the Obsidian
-vault. Cite what you find so I can trust the recall.
+Comcast LIFT Labs, Wavely, product management, Italian, the Obsidian vault.
+Cite what you find so I can trust the recall.
 
 Capture to Open Brain only through `/brief`, or when I say "remember this".
