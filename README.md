@@ -195,10 +195,8 @@ Custom agent configurations for specialized tasks.
 
 | Agent | Description |
 |-------|-------------|
-| **git-release-tagger** | Git release tagging automation |
 | **product-manager-apple** | Apple platform product management |
 | **swift-swiftui-reviewer** | Swift/SwiftUI code review |
-| **xcode-release-manager** | Xcode release management |
 
 ## Status Line
 

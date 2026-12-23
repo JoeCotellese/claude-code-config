@@ -179,7 +179,7 @@ echo "Detected domain: $DOMAIN"
 Use the script's answer rather than inferring the domain, because it reports `ambiguous` where a guess would silently pick one.
 
 - `swift` → `swift-swiftui-reviewer` agent — concurrency and main-actor safety
-- `python` → `python-code-reviewer` skill
+- `python` → no dedicated reviewer. Handle it like `unknown`: say so in one line and continue the committee.
 - `cpp-qt` → `cpp-qt-reviewer` skill
 - `unknown` → no dedicated reviewer exists. Say so in one line and continue the committee.
 - `ambiguous:<a>,<b>` → STOP, ask which reviewer the diff wants. A monorepo that matches
@@ -375,7 +375,7 @@ a follow-up issue or a deploy that has not happened. Merging is not deploying.
 | `/code-review` `important` or Lens B blocking finding | Triage per `finding-triage.md` |
 | `/code-review` reports an empty diff or no diff to review | STOP - the sweep reviewed nothing; fix the target and re-run |
 | Domain is `ambiguous:...` at effort/M or L | STOP - ask which reviewer the diff wants |
-| Domain is `unknown` at effort/M or L | Note Lens B skipped, continue the committee |
+| Domain is `unknown` or `python` at effort/M or L | Note Lens B skipped, continue the committee |
 | Blocking finding the DoR should have caught | Fix it, then `/retro` the gate |
 
 ## Resources

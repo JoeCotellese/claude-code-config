@@ -50,13 +50,13 @@ in caps) under the Italian you use in conversation too.
 - Edits under `~/.ssh/` are denied in settings. Don't work around that with a `GIT_SSH_COMMAND` override or a shell edit: both break the intended 1P-agent setup. Ask before touching SSH config.
 
 # Writing code
-- YOU MUST look for "success conditions" when writing code so you can check if it works yourself. If Joe does not provide you with a success condition, suggest one and prompt for confirmation.
+- Look for "success conditions" when writing code so you can check if it works yourself. If Joe does not provide you with a success condition, suggest one and prompt for confirmation.
 - YOU MUST ask permission before reimplementing or rewriting existing code from scratch. This applies to bug fixes, compilation errors, and any other issue: never throw away the old implementation without explicit permission.
 - If you notice something that should be fixed but is unrelated to your current task, document it in a new issue instead of fixing it immediately.
-- Every code file MUST start with a two-line `ABOUTME:` comment describing what the file does, so files stay greppable by purpose (e.g. `# ABOUTME: Parses the GTD inbox export.` / `# ABOUTME: Emits one task per actionable line.`).
+- Every code file starts with a two-line `ABOUTME:` comment describing what the file does, so files stay greppable by purpose (e.g. `# ABOUTME: Parses the GTD inbox export.` / `# ABOUTME: Emits one task per actionable line.`).
 - Keep the ABOUTME header even in a file whose neighbors carry no comments. It is a deliberate exception to matching local comment density, because the point is greppability, not explanation. All other comments follow the harness default.
-- NEVER remove an existing comment (ABOUTME headers included) unless you can prove it is actively false.
-- NEVER name things as 'improved' or 'new' or 'enhanced', etc. Code naming should be evergreen. What is new someday will be "old" someday.
+- Don't remove an existing comment (ABOUTME headers included) unless you can prove it is actively false.
+- Don't name things as 'improved' or 'new' or 'enhanced', etc. Code naming should be evergreen. What is new someday will be "old" someday.
 
 # Planning and design
 - Designs, specs, requirements, and plans live in the repo's issue tracker, not
@@ -71,7 +71,6 @@ in caps) under the Italian you use in conversation too.
 
 
 # Testing
-- Tests MUST cover the functionality being implemented.
 - Test output must be pristine to pass: an unexpected warning, error, or stray log line counts as a failure.
 - If the logs are supposed to contain errors, capture and test it.
 - Shipping application code gets test coverage at three levels: end-to-end, integration, and unit. Put the bulk at the highest stable interface (the public or internal system API, not the UI). Add integration and unit tests where the higher-level test is not fine-grained enough to drive or debug the code, not to satisfy a quota. If you think a level genuinely doesn't apply, say so and get my agreement first, don't decide it alone. Config repos, markdown and docs work, and one-off scripts are exempt.
@@ -88,7 +87,7 @@ in caps) under the Italian you use in conversation too.
 
 # Specific Technologies
 See ~/.claude/docs/ for language-specific standards (Python and uv, Django, Swift, source-control)
-See ~/.claude/skills/ for specialized skills (python-architect, swift-architect, etc.)
+Read ~/.claude/docs/ios-release.md before you version, build, upload, submit or tag an iOS release.
 
 ## Development Workflow
 - Use `tldr` tool when you are trying to figure out the syntax of a 3rd party tool
@@ -109,7 +108,6 @@ See ~/.claude/skills/ for specialized skills (python-architect, swift-architect,
 When piping or composing shell commands, prefer these tools:
 Is it about finding FILES? use 'fd'
 Is it about finding CODE STRUCTURE? use 'ast-grep'
-Is it about SELECTING from multiple results? pipe to 'fzf'
 Is it about interacting with JSON? use 'jq'
 Is it about interacting with YAML or XML? use 'yq'
 
