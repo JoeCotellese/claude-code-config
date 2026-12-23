@@ -134,13 +134,13 @@ Create each selected task via the Pontemac MCP `reminders_create`:
 
 **If Pontemac still fails, do not substitute another task tool** (no Reclaim, Toggl, or similar). Leave the tasks in the note's Action Items section and tell the user which tasks still need to be created.
 
-## Stage 6: Calendar (iMCP)
+## Stage 6: Calendar (Pontemac)
 
 Only for **hard deadlines** — conferences, launches, contractual dates.
 
-- Create calendar event via iMCP MCP tools
-- Add notice period scaled to urgency (1 week for month-out, 2-3 days for week-out)
-- **If iMCP not connected:** Warn user with list of deadlines needing manual entry. Do NOT fail.
+- Create each event via the Pontemac MCP `events_create`. It requires `title`, `start`, and `end`; set `isAllDay` for a date with no time.
+- Set the notice period with `alarms` (minutes before the start), scaled to urgency: 1 week (10080) for month-out, 2-3 days (2880-4320) for week-out
+- If a call fails, follow the Pontemac launch-and-retry step in Stage 5. If it still fails, list the deadlines that need manual entry and finish the run.
 
 ## Completion Output
 
@@ -152,7 +152,7 @@ Only for **hard deadlines** — conferences, launches, contractual dates.
 - [Title](obsidian://open?vault=...) — <topic count> topics
 
 **Tasks created:** <count> Reminders
-**Calendar events:** <count> (or "iMCP offline — <count> deadlines need manual entry")
+**Calendar events:** <count> (or "Pontemac offline — <count> deadlines need manual entry")
 
 **Suggested Permanent Notes:**
 - <topic> — <rationale>
@@ -238,7 +238,7 @@ Same as Google Meet Stage 4 — search vault, add `[[wiki-links]]`, append "Sugg
 
 Same Joe-only rule and Apple Reminders creation as Google Meet Stage 5. Solo memos often surface latent todos ("I should call X") — capture those as reminders, each with the Obsidian deep link in the notes.
 
-### Stage 8: Calendar (iMCP)
+### Stage 8: Calendar (Pontemac)
 
 Same as Google Meet Stage 6. Voice memos rarely contain hard deadlines, but if one is dictated, treat identically.
 

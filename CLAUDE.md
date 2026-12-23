@@ -90,7 +90,10 @@ See ~/.claude/docs/ for language-specific standards (Python and uv, Django, Swif
 Read ~/.claude/docs/ios-release.md before you version, build, upload, submit or tag an iOS release.
 
 ## Development Workflow
-- Use `tldr` tool when you are trying to figure out the syntax of a 3rd party tool
+- Command-line flags and syntax: check `tldr` first. Library and API behavior:
+  check docs-mcp-server first.
+- Invoke a skill when it clearly fits the task. This overrides the superpowers
+  rule to invoke one at "even a 1% chance".
 
 ### Code intelligence
 - Prefer the LSP tool over text-based built-ins (grep, ast-grep, Read) for
