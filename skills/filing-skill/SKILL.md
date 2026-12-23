@@ -20,9 +20,9 @@ Use this skill when:
 
 ## Workflow
 
-### Step 0: MANDATORY - Determine Filing Type
+### Step 0: Determine Filing Type
 
-**CRITICAL: Before any other processing, ALWAYS ask the user:**
+Before any other processing, ask the user:
 
 "Is this business filing or personal filing?"
 
@@ -205,7 +205,7 @@ For flagged items, include:
 ## Important Notes
 
 ### Filing Type Selection
-- **ALWAYS ask if this is business or personal filing before processing**
+- Ask if this is business or personal filing before processing
 - This determines filename format, directory structure, and filing conventions
 
 ### Business Filing (Simple for Tax Purposes)

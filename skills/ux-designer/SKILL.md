@@ -173,8 +173,6 @@ Only load what's needed for the current task:
 | Accessibility evaluation | `references/core/accessibility-principles.md` |
 | Design review | Platform ref + `assets/design-review-template.md` |
 
-Always state which reference is being loaded so the user understands the context.
-
 ---
 
 ## MCP Integration
@@ -205,26 +203,6 @@ Both are more current than the static reference, which lags OS releases.
 - **Provide fixes** - Don't just identify issues, show how to resolve them
 - **Flag rejection risks** - Warn about patterns that could cause App Store rejection
 - **Consider accessibility** - Always evaluate accessibility as part of review
-
----
-
-## When to Use This Skill
-
-### Design Consultation Triggers
-- "How should I design a [component type]?"
-- "What's the right pattern for [use case]?"
-- "Should I use [option A] or [option B]?"
-- "What does HIG say about [topic]?"
-- "How do I make this accessible?"
-- "What's the best way to show [content type]?"
-
-### Design Review Triggers
-- "Review this [design/screen/component]"
-- "Does this follow HIG/WCAG?"
-- "What's wrong with this?"
-- "Is this accessible?"
-- "Check this before I implement"
-- User shares screenshot or code for feedback
 
 ---
 

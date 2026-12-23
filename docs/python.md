@@ -33,5 +33,8 @@ listed here follows normal modern Python practice.
 
 ## Layout
 
-`src/` layout: package under `src/<project_name>/`, tests in a sibling `tests/`
+Django projects: settings and root URLs in a root-level `config/`, apps under
+`<project_name>/`, tests in `tests/` or per app.
+
+Everything else: `src/` layout, with the package under `src/<project_name>/`, tests in a sibling `tests/`
 directory, config in `pyproject.toml`.

@@ -232,8 +232,6 @@ Only load what's needed for the current task:
 | Analytics design | `references/analytics-framework.md` |
 | Accessibility design | `references/accessibility-framework.md` |
 
-Always state which reference is being loaded so the user understands the context.
-
 ---
 
 ## Output Principles

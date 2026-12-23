@@ -1,7 +1,7 @@
 ---
 name: python-architect
 effort: xhigh
-description: Architectural consultation for Python/Django applications. Use when planning new Django features, designing data models, making architectural decisions, planning API structure, or reviewing design before implementation. Provides component hierarchies, model design, API patterns, and deployment guidance with ASCII diagrams, decision matrices, and code scaffolding. Uses docs-mcp-server for Django documentation. Emphasizes idiomatic modern Python (3.11+), pytest, Ruff, UV, PostgreSQL, HTMX, and function-based views.
+description: Architectural consultation for Python/Django applications. Use when planning new Django features, designing data models, making architectural decisions, planning API structure, or reviewing design before implementation. Provides component hierarchies, model design, API patterns, and deployment guidance with Excalidraw diagrams, decision lists, and code scaffolding. Uses docs-mcp-server for Django documentation. Emphasizes idiomatic modern Python (3.11+), pytest, Ruff, UV, PostgreSQL, HTMX, and function-based views.
 ---
 
 # Python Architect
@@ -71,7 +71,7 @@ Use the docs-mcp-server to look up official Django documentation:
 mcp__docs-mcp-server__search_docs(library="django", query="QuerySet.select_related")
 
 # Get specific documentation
-mcp__docs-mcp-server__fetch_url(url="https://docs.djangoproject.com/en/5.0/topics/db/queries/")
+mcp__docs-mcp-server__fetch_url(url="https://docs.djangoproject.com/en/stable/topics/db/queries/")
 ```
 
 **Automatically verify recommendations against official docs when:**
@@ -123,30 +123,13 @@ def recipe_list(request: HtmxHttpRequest) -> HttpResponse:
 
 ### 4. Deliverables
 
-**ASCII Component Diagrams**
-```
-┌─────────────────────────────────────────────────────────┐
-│                      Django App                          │
-├─────────────────────────────────────────────────────────┤
-│  ┌──────────────┐    ┌──────────────┐    ┌───────────┐ │
-│  │   urls.py    │───▶│   views.py   │───▶│ services/ │ │
-│  └──────────────┘    └──────────────┘    └───────────┘ │
-│                              │                  │       │
-│                              ▼                  ▼       │
-│                       ┌──────────────┐  ┌───────────┐  │
-│                       │  templates/  │  │ models.py │  │
-│                       │  (+ HTMX)    │  └───────────┘  │
-│                       └──────────────┘                  │
-└─────────────────────────────────────────────────────────┘
-```
+**Component Diagrams** - Write an Excalidraw file (`docs/diagrams/<name>.excalidraw`), link it from the design, and open it for review. Show how requests flow from `urls.py` to `views.py`, then to `services/`, `models.py`, and `templates/`.
 
-**Decision Matrices**
-| Approach | Complexity | Testability | When to Use |
-|----------|------------|-------------|-------------|
-| Logic in views | Low | Low | Simple CRUD |
-| Fat models | Medium | Medium | Domain logic |
-| Service layer | Medium-High | High | Complex business rules |
-| CQRS | High | Very High | High-scale read/write split |
+**Decision Lists** - Compare approaches as a numbered list, one approach per item, with complexity, testability, and when to use it:
+1. Logic in views: low complexity, low testability. Use for simple CRUD.
+2. Fat models: medium complexity, medium testability. Use for domain logic.
+3. Service layer: medium-high complexity, high testability. Use for complex business rules.
+4. CQRS: high complexity, very high testability. Use for high-scale read/write split.
 
 **Code Scaffolding** - Provide starter code for models, views, services, tests
 
@@ -270,71 +253,3 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
 ```
-
-## Example Consultation
-
-**User**: "I need to add subscriber management for an email marketing app."
-
-**Architect Response**:
-
-Let me help design the subscriber management feature.
-
-**Step 1: Check for architecture docs**
-```
-Glob: "**/[Aa]rchitecture*.md"
-→ Found: ./docs/MAILJAWN_ARCHITECTURE.md
-→ Note: Using existing patterns
-```
-
-**Step 2: Gather requirements**
-```
-AskUserQuestion:
-
-1. Subscriber Source (header: "Source")
-   - SDK/API only
-   - CSV import
-   - Both SDK and CSV
-   - Web form signup
-
-2. Segmentation (header: "Segments")
-   - Tag-based only
-   - Dynamic segments (query-based)
-   - Both
-
-3. Scale (header: "Scale")
-   - < 10K subscribers
-   - 10K - 100K subscribers
-   - 100K+ subscribers
-```
-
-*User selects: Both SDK and CSV, Tag-based only, 10K-100K*
-
-**Proposed Architecture**:
-
-```
-┌──────────────────────────────────────────────────────┐
-│                  subscribers app                      │
-├──────────────────────────────────────────────────────┤
-│  models.py                                           │
-│  ├── Subscriber (email, name, status, timezone)     │
-│  ├── Tag (name, slug)                               │
-│  └── SubscriberTag (subscriber, tag) M2M through    │
-├──────────────────────────────────────────────────────┤
-│  services/                                           │
-│  ├── import_service.py  (CSV processing)            │
-│  └── subscriber_service.py (upsert, tag ops)        │
-├──────────────────────────────────────────────────────┤
-│  views.py (FBVs + HTMX)                             │
-│  ├── subscriber_list (with htmx partial)            │
-│  ├── subscriber_detail                              │
-│  └── subscriber_import (CSV upload)                 │
-└──────────────────────────────────────────────────────┘
-```
-
-**Key Decisions**:
-- Service layer for import logic (complex, reusable)
-- Custom manager for common queries (`Subscriber.objects.active()`)
-- HTMX for list filtering without page reload
-- Celery task for large CSV imports (> 1000 rows)
-
-Want me to scaffold the models and service layer?
