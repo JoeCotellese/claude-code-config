@@ -261,6 +261,28 @@ echo '{"tool_input":{"command":"acli jira workitem view PROJ-1"}}' | bash ~/.cla
 echo '{"tool_input":{"command":"git status"}}' | bash ~/.claude/scripts/atlassian-companion-reminder.sh
 ```
 
+### Automatic handoff
+
+`scripts/auto-handoff.sh` gets a `HANDOFF.md` written when a session that has compacted stops, so a session left running overnight can be picked up fresh. It serves two events:
+
+- `PreCompact`: tells the compactor what the summary must keep, and marks the session in `~/.claude/state/handoff-pending/`.
+- `Stop`: if the session is marked, clears the mark and blocks the stop once, asking Claude to run the `handoff` skill in automatic mode.
+
+Sessions that never compact are never blocked. `Stop` does not fire on an API error, a user interrupt, or a session waiting at a permission prompt, so those leave no handoff. It needs `jq` on `PATH`.
+
+After `make install`, merge this into the `hooks` object in `~/.claude/settings.json`:
+
+```json
+"PreCompact": [
+  { "hooks": [{ "type": "command", "command": "bash ~/.claude/scripts/auto-handoff.sh" }] }
+],
+"Stop": [
+  { "hooks": [{ "type": "command", "command": "bash ~/.claude/scripts/auto-handoff.sh" }] }
+]
+```
+
+To resume, start a new session and say: `Read HANDOFF.md, start where we left off, then delete HANDOFF.md.`
+
 ## Benefits of This Approach
 
 1. **Clean separation**: Your skills are symlinks, third-party skills are real directories
