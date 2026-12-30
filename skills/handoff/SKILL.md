@@ -4,7 +4,8 @@ description: >-
   Write a HANDOFF.md briefing so a fresh Claude session can continue this work,
   then copy the resume phrase to the clipboard. Invoke with /handoff, or when the
   user says "handoff", "write a handoff", "I want to start fresh", "set up the
-  next session", or the session is long and going in circles.
+  next session", or the session is long and going in circles. Also runs in
+  automatic mode when the auto-handoff Stop hook asks for it.
 ---
 
 <!-- ABOUTME: Skill that writes HANDOFF.md so a fresh session can resume this one. -->
@@ -19,6 +20,30 @@ work, and deletes the file.
 claude-mem already injects the recent timeline into every new session. The
 handoff adds what that timeline lacks: the goal, failed attempts and why they
 failed, the current theory, and exact next steps.
+
+## Automatic mode
+
+The Stop hook `auto-handoff.sh` asks for this mode after a session compacts. The
+user is probably away and will read the result later. Follow the steps below
+with these differences:
+
+- Write to the path the hook gives.
+- Your context starts at the compact summary, which can drop detail. Fill the
+  gaps from the transcript the hook names. It is large, so extract the
+  conversation text and read the parts you need:
+
+  ```bash
+  jq -r 'select((.type == "user" or .type == "assistant") and (.isSidechain | not))
+    | .type as $who | .message.content
+    | if type == "string" then . else (.[]? | select(.type == "text") | .text) end
+    | "[\($who)] \(.)"' TRANSCRIPT > EXTRACT
+  ```
+
+  Put EXTRACT in the scratchpad, not in the repo.
+- Skip Step 3. The user may have something on the clipboard.
+- In Step 4, print the resume phrase instead of saying it is on the clipboard,
+  and state in one line whether the work is finished, blocked, or in progress.
+- Do not commit `HANDOFF.md`.
 
 ## Step 1: Review the session
 

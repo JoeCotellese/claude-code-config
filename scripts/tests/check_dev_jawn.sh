@@ -29,10 +29,10 @@ done
 [ -f "$PLUGIN/commands/cpr.md" ]    && pass "AC8 cpr command present"        || bad "AC8 cpr command missing"
 [ -x "$HOOK" ]                      && pass "AC8 workflow-policy.sh executable" || bad "AC8 workflow-policy.sh missing or not executable"
 
-# /handoff ships inside the plugin, not as a loose top-level skill, so it
-# toggles with dev-jawn and shows up as dev-jawn:handoff.
-[ -f "$SKILLS/handoff/SKILL.md" ]   && pass "HANDOFF skill present in plugin"  || bad "HANDOFF skill missing from $SKILLS/handoff"
-[ ! -e "skills/handoff" ]           && pass "HANDOFF no top-level copy"        || bad "HANDOFF top-level skills/handoff still exists"
+# #170: /handoff is a top-level skill, so the automatic handoff hooks can call
+# it in every repo, including those where dev-jawn is off.
+[ -f "skills/handoff/SKILL.md" ]    && pass "HANDOFF top-level skill present"  || bad "HANDOFF skill missing from skills/handoff"
+[ ! -e "$SKILLS/handoff" ]          && pass "HANDOFF no copy in the plugin"    || bad "HANDOFF $SKILLS/handoff still exists"
 
 # AC2 — no absolute ~/.claude/skills path coupling remains inside the plugin.
 if [ -d "$PLUGIN" ]; then
